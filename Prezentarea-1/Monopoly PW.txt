@@ -1,0 +1,161 @@
+Monopoly Timisoara
+
+1.
+   Proiectul propus se numește Monopoly Timișoara și reprezintă o adaptare a jocului Monopoly pentru browser web, cu accent pe partea de backend și pe definirea unor API-uri REST clare.
+Scopul proiectului este simularea logicii jocului în backend, astfel încât frontend-ul să poată comunica prin API-uri pentru:
+crearea unui joc,
+adăugarea jucătorilor,
+pornirea jocului,
+aruncarea zarurilor,
+cumpărarea proprietăților,
+construirea de upgrade-uri,
+finalizarea turei,
+afișarea stării curente a jocului.
+
+
+2.
+   Tabla conține:
+proprietăți cumpărabile
+zone speciale
+zone cu taxe
+zone cu eveniment
+zone de skip
+zone de stat o tura
+
+
+3. 
+   Pentru tema locală a jocului, pot fi folosite următoarele zone sau repere din Timișoara:
+Parcul Rozelor     (zona cu eveniment, au loc diferite evenimente - cartonase) - chance
+Cetate             (Prop buy) - 1
+Iosefin            (Prop buy) - 2
+Fabric             (Prop buy) - 3
+Elisabetin         (Prop buy) - 4
+Mehala             (Prop buy) - 5
+Complex            (Prop buy) - 6
+Centru             (Prop buy) - 7
+Giroc              (Prop buy) - 8
+Canalul Bega       (zona de skip, mai dai odata cu zarul - Mergi cu vaporul) - trenulet
+Freidorf           (zona cu taxa, bani de drum - pericol ridicat) - prop buy random
+Piața Libertății   (zona cu taxa, platesti taxa pentru hranirea porumbeilor) - colt 1
+Catedrala Sf 3     (zona speciala, zarul te trimite inapoi pentru a admira) - colt 2
+Bastionul Theresia (zona de stat o tura, stai o tura - ramai la masa) - colt 3
+
+
+4.
+   Reguli de bază
+Jocul începe cu 2-6 jucători.
+Fiecare jucător primește la început 1500 de bani.
+La fiecare tură, jucătorul aruncă două zaruri.
+Jucătorul avansează pe tablă cu suma obținută.
+Dacă trece peste Start, primește 200 de bani.
+Dacă ajunge pe o proprietate liberă, o poate cumpăra.
+Dacă ajunge pe o proprietate a altui jucător, plătește chirie.
+Dacă un jucător deține toate proprietățile dintr-o categorie, chiria pentru acea categorie se dublează.
+Pe o proprietate se pot construi cel mult 3 upgrade-uri.
+Dacă un jucător nu mai poate plăti, este eliminat din joc.
+Câștigă ultimul jucător rămas sau cel cu cea mai mare avere după 25 de runde.
+   
+
+5.
+   Reguli speciale
+   În loc de „Chance", există "eveniment local" in parcul Rozelor.
+Exemple de evenimente:
+„Festival” → primești bani
+„Bicicleta libera” → urmtorul zar e dublu
+„Lucrări publice” → plătești taxă
+„Bonus turistic” → mai tragi 2 carti de eveniment
+   
+   Există o celulă specială diferita de cele originale cu închisoarea si taxele din Monopoly - Catedrala -mergi inapoi un zar.
+
+
+6.
+   API - uri:
+
+1. Board
+GET /api/board
+
+2. Game management
+POST /api/games
+GET /api/games/{gameId}
+DELETE /api/games/{gameId}
+
+3. Player management
+POST /api/games/{gameId}/players
+GET /api/games/{gameId}/players
+
+4. Game flow
+POST /api/games/{gameId}/start
+POST /api/games/{gameId}/roll
+POST /api/games/{gameId}/end-turn
+
+5. Property actions
+POST /api/games/{gameId}/buy
+PATCH /api/games/{gameId}/properties/{propertyId}/build
+
+6. Statistics
+GET /api/games/{gameId}/leaderboard
+
+
+7.
+   Metode HTTP folosite
+În proiect sunt utilizate mai multe tipuri de metode HTTP:
+
+GET – pentru citirea datelor
+POST – pentru crearea de resurse sau executarea unor acțiuni
+PATCH – pentru actualizări parțiale
+DELETE – pentru ștergere
+
+
+8.
+   Coduri de răspuns posibile
+API-ul poate întoarce următoarele coduri:
+
+200 OK – operație realizată cu succes
+201 Created – resursă creată
+400 Bad Request – date invalide
+404 Not Found – joc sau resursă inexistentă
+409 Conflict – acțiune invalidă în starea curentă a jocului
+
+
+9.
+   Entități principale din backend
+Pentru implementare, aplicația poate avea următoarele entități:
+
+Game
+Reține informațiile despre joc:
+
+id
+status
+round
+currentPlayer
+winner
+
+Player
+Reține informațiile despre un jucător:
+
+id
+name
+money
+position
+skippedTurns
+bankrupt
+
+Property
+Reține informațiile despre o proprietate:
+
+id
+name
+price
+rent
+ownerId
+level
+colorGroup
+
+Card
+Reține informațiile despre un eveniment:
+
+id
+title
+description
+effectType
+effectValue

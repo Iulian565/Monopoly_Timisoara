@@ -1,0 +1,558 @@
+swagger: '2.0'
+info:
+  title: API Monopoly Timisoara 
+  description: API REST Monopoly Timisoara
+  version: 1.3.0
+
+host: localhost:3000
+basePath: /api
+schemes:
+  - http
+
+produces:
+  - application/json
+consumes:
+  - application/json
+
+paths:
+  /auth/register:
+    post:
+      summary: Inregistrare utilizator nou
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required: [username, email, password]
+            properties:
+              username: { type: string, example: "Jucator1" }
+              email: { type: string, example: "jucator@email.com" }
+              password: { type: string, example: "parola123" }
+      responses:
+        '201':
+          description: Utilizator creat.
+          schema:
+            $ref: '#/definitions/User'
+        '400':
+          description: Date invalide.
+        '409':
+          description: Conflict. Username/email deja existent.
+
+  /auth/login:
+    post:
+      summary: Autentificare utilizator
+      responses:
+        '200':
+          description: Autentificare reusita.
+        '400':
+          description: Credentiale gresite.
+
+  /auth/logout:
+    post:
+      summary: Delogare utilizator
+      responses:
+        '200':
+          description: Sesiune incheiata cu succes.
+
+  /auth/me:
+    get:
+      summary: Obtine datele utilizatorului curent
+      responses:
+        '200':
+          description: Datele utilizatorului.
+          schema:
+            $ref: '#/definitions/User'
+        '404':
+          description: Utilizator negasit.
+
+  /users/{id}:
+    get:
+      summary: Obtine datele unui utilizator specific
+      parameters:
+        - name: id
+          in: path
+          required: true
+          type: string
+      responses:
+        '200':
+          description: Datele utilizatorului returnate.
+        '404':
+          description: Utilizator inexistent.
+
+  /games:
+    get:
+      summary: Listeaza toate jocurile (Lobby)
+      responses:
+        '200':
+          description: Lista de jocuri returnata.
+    post:
+      summary: Creeaza un joc nou
+      responses:
+        '201':
+          description: Joc creat cu succes in stadiul de waiting.
+          schema:
+            $ref: '#/definitions/Game'
+
+  /games/{gameId}:
+    get:
+      summary: Obtine detaliile unui joc
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Detalii joc.
+        '404':
+          description: Joc inexistent.
+    patch:
+      summary: Actualizeaza setarile jocului
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Joc actualizat partial.
+    delete:
+      summary: Sterge jocul
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Jocul a fost sters definitiv.
+          schema:
+            type: object
+            properties:
+              message: { type: string, example: "Jocul a fost sters cu succes." }
+        '404':
+          description: Jocul nu a fost gasit.
+
+  /games/{gameId}/join:
+    post:
+      summary: Alaturare la joc
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Jucator adaugat in lobby-ul jocului.
+        '409':
+          description: Jocul este plin sau a inceput.
+
+  /games/{gameId}/leave:
+    post:
+      summary: Parasire joc
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Jucatorul a parasit jocul.
+
+  /games/{gameId}/start:
+    post:
+      summary: Porneste jocul
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Jocul a trecut in starea active.
+        '409':
+          description: Numar insuficient de jucatori.
+
+  /games/{gameId}/state:
+    get:
+      summary: Obtine starea curenta a jocului
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Starea returnata.
+
+  /games/{gameId}/players:
+    get:
+      summary: Listeaza jucatorii dintr-un joc
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Lista jucatorilor.
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/Player'
+
+  /games/{gameId}/players/{playerId}:
+    get:
+      summary: Obtine detalii jucator din joc
+      parameters:
+        - $ref: '#/parameters/GameId'
+        - $ref: '#/parameters/PlayerId'
+      responses:
+        '200':
+          description: Date returnate cu succes.
+
+  /games/{gameId}/players/{playerId}/properties:
+    get:
+      summary: Proprietatile unui jucator
+      parameters:
+        - $ref: '#/parameters/GameId'
+        - $ref: '#/parameters/PlayerId'
+      responses:
+        '200':
+          description: Lista proprietatilor detinute.
+
+  /games/{gameId}/players/{playerId}/balance:
+    get:
+      summary: Balanta (banii) jucatorului
+      parameters:
+        - $ref: '#/parameters/GameId'
+        - $ref: '#/parameters/PlayerId'
+      responses:
+        '200':
+          description: Banii returnati.
+          schema:
+            type: object
+            properties:
+              balance: { type: integer, example: 1500 }
+
+  /games/{gameId}/players/{playerId}/status:
+    patch:
+      summary: Actualizeaza statusul jucatorului (ex. faliment)
+      parameters:
+        - $ref: '#/parameters/GameId'
+        - $ref: '#/parameters/PlayerId'
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            properties:
+              bankrupt: { type: boolean, example: true }
+      responses:
+        '200':
+          description: Status actualizat (Jucator falimentat).
+
+  /board:
+    get:
+      summary: Obtine configuratia tablei de joc (reguli generale)
+      responses:
+        '200':
+          description: Configuratie generala returnata.
+
+  /board/tiles:
+    get:
+      summary: Obtine casutele tablei in ordine
+      responses:
+        '200':
+          description: Array cu cele 40 de casute.
+
+  /properties:
+    get:
+      summary: Obtine toate proprietatile globale
+      responses:
+        '200':
+          description: OK.
+
+  /properties/{propertyId}:
+    get:
+      summary: Detalii proprietate globala (nume, pret, chirie)
+      parameters:
+        - $ref: '#/parameters/PropertyId'
+      responses:
+        '200':
+          description: Detalii returnate.
+
+  /games/{gameId}/properties/{propertyId}/buy:
+    post:
+      summary: Cumpara proprietate
+      parameters:
+        - $ref: '#/parameters/GameId'
+        - $ref: '#/parameters/PropertyId'
+      responses:
+        '200':
+          description: Proprietate cumparata cu succes.
+        '400':
+          description: Fonduri insuficiente.
+        '409':
+          description: Proprietatea are deja un proprietar.
+
+  /games/{gameId}/properties/{propertyId}/upgrade:
+    post:
+      summary: Construieste upgrade
+      parameters:
+        - $ref: '#/parameters/GameId'
+        - $ref: '#/parameters/PropertyId'
+      responses:
+        '200':
+          description: Upgrade cumparat.
+        '409':
+          description: Monopol incomplet sau limita de 3 case atinsa.
+
+  /games/{gameId}/properties/{propertyId}/mortgage:
+    post:
+      summary: Ipotecare proprietate
+      parameters:
+        - $ref: '#/parameters/GameId'
+        - $ref: '#/parameters/PropertyId'
+      responses:
+        '200':
+          description: Proprietate ipotecata.
+
+  /games/{gameId}/properties/{propertyId}/rent:
+    get:
+      summary: Calculeaza chiria curenta pentru casuta
+      parameters:
+        - $ref: '#/parameters/GameId'
+        - $ref: '#/parameters/PropertyId'
+      responses:
+        '200':
+          description: Valoarea chiriei (dublata daca e monopol).
+          schema:
+            type: object
+            properties:
+              currentRent: { type: integer, example: 70 }
+
+  /games/{gameId}/turn:
+    get:
+      summary: Informatii despre tura curenta
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Tura curenta si jucatorul care trebuie sa mute.
+
+  /games/{gameId}/roll-dice:
+    post:
+      summary: Arunca zarurile
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Zarurile au fost aruncate.
+          schema:
+            type: object
+            properties:
+              dice1: { type: integer, example: 3 }
+              dice2: { type: integer, example: 5 }
+              newPosition: { type: integer, example: 8 }
+              message: { type: string, example: "Ai ajuns in Giroc." }
+        '409':
+          description: Ai dat deja cu zarul in aceasta tura.
+
+  /games/{gameId}/move:
+    post:
+      summary: Muta jucatorul (ex. fortat de o carte)
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Jucator mutat manual.
+
+  /games/{gameId}/end-turn:
+    post:
+      summary: Finalizeaza tura
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Tura incheiata cu succes.
+
+  /games/{gameId}/moves/history:
+    get:
+      summary: Istoricul mutarilor din joc
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Array cu istoricul.
+
+  /games/{gameId}/payments/transfer:
+    post:
+      summary: Transfer intre jucatori
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Banii au fost transferati.
+
+  /games/{gameId}/payments/bank:
+    post:
+      summary: Plata catre banca (ex. taxa pe apa)
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Taxa platita.
+
+  /games/{gameId}/payments/reward:
+    post:
+      summary: Recompensa de la banca (ex. trecere Start)
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Banii au fost primiti (200 lei).
+
+  /games/{gameId}/properties/{propertyId}/pay-rent:
+    post:
+      summary: Plata chirie catre proprietar
+      parameters:
+        - $ref: '#/parameters/GameId'
+        - $ref: '#/parameters/PropertyId'
+      responses:
+        '200':
+          description: Chiria a fost platita proprietarului.
+        '400':
+          description: Jucatorul nu are bani, trebuie sa ipotecheze.
+
+  /games/{gameId}/payments/history:
+    get:
+      summary: Istoricul platilor
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Istoric preluat.
+
+
+  /cards/chance:
+    get:
+      summary: Lista carti Chance
+      responses:
+        '200':
+          description: OK
+
+  /cards/community:
+    get:
+      summary: Lista carti Community
+      responses:
+        '200':
+          description: OK
+
+  /games/{gameId}/cards/draw:
+    post:
+      summary: Trage o carte (ex. din Parcul Rozelor)
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Cartea a fost trasa si pusa in mana jucatorului.
+
+  /games/{gameId}/cards/{cardId}/apply:
+    post:
+      summary: Aplica efectul unei carti
+      parameters:
+        - $ref: '#/parameters/GameId'
+        - name: cardId
+          in: path
+          required: true
+          type: string
+      responses:
+        '200':
+          description: Efect aplicat (ex. a primit bani).
+
+  /games/{gameId}/cards/history:
+    get:
+      summary: Istoricul cartilor trase
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Istoric returnat.
+
+  /games/{gameId}/jail/send:
+    post:
+      summary: Trimite jucatorul in inchisoare
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Jucatorul a fost mutat in Penitenciar.
+
+  /games/{gameId}/jail/pay:
+    post:
+      summary: Plateste cautiunea pentru iesire
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Cautiune platita, jucatorul poate da cu zarul.
+
+  /games/{gameId}/jail/roll:
+    post:
+      summary: Incearca sa dea dublu pentru iesire
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '200':
+          description: Rezultatul zarurilor din inchisoare.
+
+  /games/{gameId}/trades:
+    post:
+      summary: Initiaza o oferta de trade
+      parameters:
+        - $ref: '#/parameters/GameId'
+      responses:
+        '201':
+          description: Oferta creata si trimisa celuilalt jucator.
+
+  /games/{gameId}/trades/{tradeId}/accept:
+    post:
+      summary: Accepta oferta de trade
+      parameters:
+        - $ref: '#/parameters/GameId'
+        - $ref: '#/parameters/TradeId'
+      responses:
+        '200':
+          description: Schimb finalizat cu succes intre jucatori.
+        '404':
+          description: Oferta nu exista.
+
+  /games/{gameId}/trades/{tradeId}:
+    delete:
+      summary: Respinge/Sterge oferta de trade
+      parameters:
+        - $ref: '#/parameters/GameId'
+        - $ref: '#/parameters/TradeId'
+      responses:
+        '200':
+          description: Oferta a fost respinsa/stearsa cu succes.
+        '404':
+          description: Oferta nu exista.
+
+parameters:
+  GameId:
+    name: gameId
+    in: path
+    required: true
+    type: string
+  PlayerId:
+    name: playerId
+    in: path
+    required: true
+    type: string
+  PropertyId:
+    name: propertyId
+    in: path
+    required: true
+    type: string
+  TradeId:
+    name: tradeId
+    in: path
+    required: true
+    type: string
+
+definitions:
+  User:
+    type: object
+    properties:
+      id: { type: string, example: "user-123" }
+      username: { type: string, example: "Jucator1" }
+  Game:
+    type: object
+    properties:
+      id: { type: string, example: "mono-12345" }
+      status: { type: string, enum: [waiting, active, finished] }
+  Player:
+    type: object
+    properties:
+      id: { type: string, example: "player-1" }
+      name: { type: string, example: "Jucator1" }
+      money: { type: integer, example: 1500 }

@@ -1,0 +1,82 @@
+{
+  "info": {
+    "name": "Monopoly Timisoara Demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "gameId", "value": "" },
+    { "key": "player1Id", "value": "" },
+    { "key": "player2Id", "value": "" },
+    { "key": "propertyId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "GET game settings defaults",
+      "request": { "method": "GET", "url": "{{baseUrl}}/game-settings/defaults" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "POST reset demo game",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}" }, "url": "{{baseUrl}}/games/demo/reset" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('201 Created', () => pm.response.to.have.status(201));",
+        "const data = pm.response.json();",
+        "pm.collectionVariables.set('gameId', data.gameId);",
+        "pm.collectionVariables.set('player1Id', data.player1Id);",
+        "pm.collectionVariables.set('player2Id', data.player2Id);",
+        "pm.collectionVariables.set('propertyId', data.propertyId);"
+      ] } }]
+    },
+    {
+      "name": "GET board",
+      "request": { "method": "GET", "url": "{{baseUrl}}/board/tiles" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('PPC is present', () => pm.expect(pm.response.text()).to.include('PPC'));"] } }]
+    },
+    {
+      "name": "GET properties",
+      "request": { "method": "GET", "url": "{{baseUrl}}/properties" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "GET players",
+      "request": { "method": "GET", "url": "{{baseUrl}}/games/{{gameId}}/players" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('has two players', () => pm.expect(pm.response.json().length).to.be.at.least(2));"] } }]
+    },
+    {
+      "name": "GET game state",
+      "request": { "method": "GET", "url": "{{baseUrl}}/games/{{gameId}}/state" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "POST purchase property by player 1",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"playerId\": {{player1Id}}}" }, "url": "{{baseUrl}}/games/{{gameId}}/properties/{{propertyId}}/purchase" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('owner is player 1', () => pm.expect(pm.response.json().owner_player_id).to.eql(Number(pm.collectionVariables.get('player1Id'))));"] } }]
+    },
+    {
+      "name": "GET verify property after purchase",
+      "request": { "method": "GET", "url": "{{baseUrl}}/games/{{gameId}}/players/{{player1Id}}/properties" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('player 1 owns property', () => pm.expect(pm.response.text()).to.include(pm.collectionVariables.get('propertyId')));"] } }]
+    },
+    {
+      "name": "POST transfer property to player 2",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"fromPlayerId\": {{player1Id}}, \"toPlayerId\": {{player2Id}}}" }, "url": "{{baseUrl}}/games/{{gameId}}/properties/{{propertyId}}/transfer" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.test('owner is player 2', () => pm.expect(pm.response.json().owner_player_id).to.eql(Number(pm.collectionVariables.get('player2Id'))));"] } }]
+    },
+    {
+      "name": "GET verify property after transfer",
+      "request": { "method": "GET", "url": "{{baseUrl}}/games/{{gameId}}/players/{{player2Id}}/properties" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('player 2 owns property', () => pm.expect(pm.response.text()).to.include(pm.collectionVariables.get('propertyId')));"] } }]
+    },
+    {
+      "name": "PATCH update settings",
+      "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"maxRounds\": 20, \"initialMoney\": 1600}" }, "url": "{{baseUrl}}/games/{{gameId}}/state" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "GET final game state",
+      "request": { "method": "GET", "url": "{{baseUrl}}/games/{{gameId}}/state" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }]
+    }
+  ]
+}

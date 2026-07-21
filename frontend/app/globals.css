@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.dice-roll-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dice-roll-track {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  filter: drop-shadow(0 24px 32px rgb(15 23 42 / 0.35));
+  will-change: transform;
+}
+
+.dice-roll-track .dice-face {
+  will-change: transform;
+}
+
+.dice-roll-layer.is-rolling .dice-roll-track-1 {
+  animation: dice-roll-path-one 1.1s cubic-bezier(0.42, 0, 0.18, 1) infinite;
+}
+
+.dice-roll-layer.is-rolling .dice-roll-track-2 {
+  animation: dice-roll-path-two 1.1s cubic-bezier(0.42, 0, 0.18, 1) infinite;
+}
+
+.dice-roll-layer.is-rolling .dice-face {
+  animation: dice-face-spin 0.44s linear infinite;
+}
+
+.dice-roll-layer.is-settled .dice-roll-track-1 {
+  animation: dice-settle-one 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.dice-roll-layer.is-settled .dice-roll-track-2 {
+  animation: dice-settle-two 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.dice-roll-layer.is-settled .dice-face {
+  animation: dice-final-bounce 0.42s ease-out both;
+}
+
+@keyframes dice-roll-path-one {
+  0% {
+    transform: translate(calc(-50% - min(30vw, 270px)), calc(-50% + min(22vw, 210px))) rotate(0deg);
+  }
+  18% {
+    transform: translate(calc(-50% - min(10vw, 100px)), calc(-50% - min(24vw, 220px))) rotate(130deg);
+  }
+  38% {
+    transform: translate(calc(-50% + min(28vw, 250px)), calc(-50% - min(10vw, 120px))) rotate(310deg);
+  }
+  62% {
+    transform: translate(calc(-50% + min(20vw, 210px)), calc(-50% + min(25vw, 230px))) rotate(520deg);
+  }
+  82% {
+    transform: translate(calc(-50% - min(20vw, 210px)), calc(-50% + min(6vw, 70px))) rotate(690deg);
+  }
+  100% {
+    transform: translate(calc(-50% - min(30vw, 270px)), calc(-50% + min(22vw, 210px))) rotate(860deg);
+  }
+}
+
+@keyframes dice-roll-path-two {
+  0% {
+    transform: translate(calc(-50% + min(30vw, 270px)), calc(-50% - min(22vw, 210px))) rotate(0deg);
+  }
+  20% {
+    transform: translate(calc(-50% + min(7vw, 86px)), calc(-50% + min(25vw, 230px))) rotate(-150deg);
+  }
+  42% {
+    transform: translate(calc(-50% - min(28vw, 250px)), calc(-50% + min(8vw, 96px))) rotate(-340deg);
+  }
+  64% {
+    transform: translate(calc(-50% - min(17vw, 190px)), calc(-50% - min(25vw, 230px))) rotate(-520deg);
+  }
+  84% {
+    transform: translate(calc(-50% + min(24vw, 230px)), calc(-50% - min(2vw, 36px))) rotate(-700deg);
+  }
+  100% {
+    transform: translate(calc(-50% + min(30vw, 270px)), calc(-50% - min(22vw, 210px))) rotate(-860deg);
+  }
+}
+
+@keyframes dice-face-spin {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.08);
+  }
+  to {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes dice-settle-one {
+  0% {
+    transform: translate(calc(-50% - min(22vw, 210px)), calc(-50% - min(8vw, 90px))) rotate(610deg);
+  }
+  70% {
+    transform: translate(calc(-50% - clamp(42px, 7vw, 82px)), calc(-50% - 2px)) rotate(735deg);
+  }
+  100% {
+    transform: translate(calc(-50% - clamp(42px, 7vw, 82px)), -50%) rotate(720deg);
+  }
+}
+
+@keyframes dice-settle-two {
+  0% {
+    transform: translate(calc(-50% + min(22vw, 210px)), calc(-50% + min(8vw, 90px))) rotate(-610deg);
+  }
+  70% {
+    transform: translate(calc(-50% + clamp(42px, 7vw, 82px)), calc(-50% - 2px)) rotate(-735deg);
+  }
+  100% {
+    transform: translate(calc(-50% + clamp(42px, 7vw, 82px)), -50%) rotate(-720deg);
+  }
+}
+
+@keyframes dice-final-bounce {
+  0% {
+    transform: scale(1.08);
+  }
+  60% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dice-roll-layer.is-rolling .dice-roll-track,
+  .dice-roll-layer.is-rolling .dice-face,
+  .dice-roll-layer.is-settled .dice-roll-track,
+  .dice-roll-layer.is-settled .dice-face {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}
